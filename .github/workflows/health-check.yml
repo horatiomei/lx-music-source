@@ -55,7 +55,7 @@ jobs:
           rm -rf "$GITHUB_WORKSPACE/data/.git"
           cd "$GITHUB_WORKSPACE/data"
           git init -q -b main
-          git remote add origin "https://github.com/$REPOSITORY.git"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/$REPOSITORY.git"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git fetch origin "$DATA_BRANCH" 2>/dev/null && git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
