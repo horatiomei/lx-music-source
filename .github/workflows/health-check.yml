@@ -37,6 +37,7 @@ jobs:
       DATA_SVG_FILE: status.svg
       DATA_STATE_FILE: health-state.json
       DATA_MESSAGE_FILE: health-message.md
+      REPOSITORY: horatiomei/lx-music-source
     steps:
       # 第一步：取主分支的音源与脚本（固定 main，避免用未合并的分支代码产出数据）
       - name: Checkout main for sources and script
@@ -74,15 +75,15 @@ jobs:
             echo "数据分支暂无状态文件，按空状态开始"
           fi
 
-      # 第四步：运行探测并渲染报告（SVG 先落到临时目录）
+      # 第四步：运行探测并渲染报告（SVG 与消息先落到临时目录）
       - name: Run probe and render report
         working-directory: main-src
         run: |
           python probe.py --svg "$RUNNER_TEMP/$DATA_SVG_FILE" --message "$RUNNER_TEMP/$DATA_MESSAGE_FILE"
 
-      # 第五步：仅在报告或状态确实变化时提交并推送到数据分支
+      # 第五步：仅在报告或状态确实变化时提交并推送到数据分支；
+      # 变化时顺带把简报写入 Job summary，并尝试发布到 GitHub Issue。
       - name: Commit and push only on change
-        id: commit
         run: |
           cd "$GITHUB_WORKSPACE/data"
           cp "$RUNNER_TEMP/$DATA_SVG_FILE" "$DATA_SVG_FILE"
@@ -92,47 +93,35 @@ jobs:
           # 状态没有变化时工作区与索引一致，直接结束，不产生空提交
           if git diff --cached --quiet; then
             echo "状态无变化，跳过提交"
-            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore: update availability report $(TZ=Asia/Shanghai date +%Y-%m-%d)"
             git push origin "HEAD:refs/heads/$DATA_BRANCH"
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          fi
 
-      - name: Write report to job summary
-        if: steps.commit.outputs.changed == 'true'
-        run: |
-          SUMMARY="${GITHUB_JOB_SUMMARY:-}"
-          if [ -n "$SUMMARY" ]; then
-            echo '## 📊 音源可用性报告（状态已变化）' >> "$SUMMARY"
-            echo '' >> "$SUMMARY"
-            cat "$RUNNER_TEMP/$DATA_MESSAGE_FILE" >> "$SUMMARY"
-            echo '' >> "$SUMMARY"
-            echo '报告与 SVG 已同步推送到 `health-status` 分支。' >> "$SUMMARY"
-          else
-            echo "提示：GITHUB_JOB_SUMMARY 未定义，跳过写入 Job summary（报告已推送到 health-status 分支）"
-          fi
+            # 把与 SVG 同顺序的音源状态简报写入 GitHub Job summary
+            SUMMARY="${GITHUB_JOB_SUMMARY:-}"
+            if [ -n "$SUMMARY" ]; then
+              echo '## 📊 音源可用性报告（状态已变化）' >> "$SUMMARY"
+              echo '' >> "$SUMMARY"
+              cat "$DATA_MESSAGE_FILE" >> "$SUMMARY"
+              echo '' >> "$SUMMARY"
+              echo '报告与 SVG 已同步推送到 `health-status` 分支。' >> "$SUMMARY"
+            fi
 
-
-      # 第六步：状态变化时，把与 SVG 同顺序的音源状态消息写入 job summary，
-      # 并尝试发布到 GitHub Issue。本仓库已关闭 Issues，若发布失败则自动降级；
-      # 完整报告始终会随 SVG 一起推送到 health-status 分支。
-      - name: Post health report to GitHub issue (degraded if Issues disabled)
-        if: steps.commit.outputs.changed == 'true'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: horatiomei/lx-music-source
-        run: |
-          BODY_FILE="$RUNNER_TEMP/$DATA_MESSAGE_FILE"
-          ISSUE_TITLE="📊 音源可用性报告"
-          LABEL="health-report"
-
-          EXISTING=$(gh issue list --repo "$REPOSITORY" --state open --label "$LABEL" --json number -q '.[0].number // empty' 2>/dev/null || true)
-
-          if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE" || echo "注意：追加 Issue 评论失败（仓库可能已关闭 Issues），报告已保存到 $DATA_BRANCH 分支"
-            echo "已在 issue #$EXISTING 追加评论"
-          else
-            gh issue create --repo "$REPOSITORY" --title "$ISSUE_TITLE" --body-file "$BODY_FILE" --label "$LABEL" || echo "注意：创建 Issue 失败（仓库已关闭 Issues），完整报告已保存到 $DATA_BRANCH 分支的 $DATA_MESSAGE_FILE 与 status.svg"
-            echo "已创建音源可用性报告 issue"
+            # 尝试发布到 GitHub Issue（Watch/订阅后可通过邮件收到提醒）。
+            # 本仓库已关闭 Issues，发布失败时自动降级，不中断主流程。
+            BODY_FILE="$DATA_MESSAGE_FILE"
+            ISSUE_TITLE="📊 音源可用性报告"
+            LABEL="health-report"
+            EXISTING=$(gh issue list --repo "$REPOSITORY" --state open --label "$LABEL" \
+            --json number -q '.[0].number // empty' 2>/dev/null || true)
+            if [ -n "$EXISTING" ]; then
+              gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE" \
+              || echo "注意：追加 Issue 评论失败（仓库可能已关闭 Issues）"
+              echo "已在 issue #$EXISTING 追加评论"
+            else
+              gh issue create --repo "$REPOSITORY" --title "$ISSUE_TITLE" \
+              --body-file "$BODY_FILE" --label "$LABEL" \
+              || echo "注意：创建 Issue 失败（仓库已关闭 Issues），完整报告仅保存于 $DATA_BRANCH 分支"
+              echo "已创建音源可用性报告 issue"
+            fi
           fi
