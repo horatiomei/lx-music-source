@@ -22,8 +22,8 @@
 | [xinglan](https://github.com/horatiomei/lx-music-source/blob/main/README.md#xinglan) | 🟢 可用 |
 | [flower](https://github.com/horatiomei/lx-music-source/blob/main/README.md#flower) | 🟡 异常 |
 | [grass](https://github.com/horatiomei/lx-music-source/blob/main/README.md#grass) | 🟡 异常 |
-| [huibq](https://github.com/horatiomei/lx-music-source/blob/main/README.md#huibq) | 🔴 失效 |
+| [huibq](https://github.com/horatiomei/lx-music-source/blob/main/README.md#huibq) | 🟡 异常 |
 
-状态更新于：2026-12-23 10:16（北京时间）
+状态更新于：2026-12-23 19:32（北京时间）
 
 > 自动生成，仅在检测状态发生变化时发送。Watch 仓库或订阅本 Issue 即可通过邮件收到提醒。
