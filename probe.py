@@ -509,6 +509,38 @@ def render_time_line(updated_at):
     return '状态更新于：{}（北京时间）'.format(updated_at)
 
 
+def render_message(rows, updated_at):
+    """生成发送到 GitHub 消息（Issue）的 Markdown 正文。
+
+    内容包含 SVG 报告图、以及与 SVG 图完全一致顺序的音源状态列表；
+    音源名链向 README.md 中对应音源的显式锚点，方便用户直接跳转。
+    """
+    repo = 'https://github.com/horatiomei/lx-music-source'
+    readme = repo + '/blob/main/README.md'
+    svg_url = 'https://raw.githubusercontent.com/horatiomei/lx-music-source/health-status/status.svg'
+    lines = [
+        '## 📊 音源可用性报告',
+        '',
+        '![音源可用性检测结果]({})'.format(svg_url),
+        '',
+        '以下是按可用性排序的音源状态（顺序与上图一致，状态仅在变化时发送）：',
+        '',
+        '| 音源 | 状态 |',
+        '| --- | --- |',
+    ]
+    for row in rows:
+        lines.append('| [{}]({}#{}) | {} {} |'.format(
+            row['source'], readme, row['source'],
+            STATUS_ICON[row['status']], row['status']))
+    lines += [
+        '',
+        '状态更新于：{}（北京时间）'.format(updated_at),
+        '',
+        '> 自动生成，仅在检测状态发生变化时发送。Watch 仓库或订阅本 Issue 即可通过邮件收到提醒。',
+    ]
+    return '\n'.join(lines) + '\n'
+
+
 def _svg_style():
     """返回内嵌样式：浅色为默认配色，深色由 prefers-color-scheme 覆盖。
 
@@ -630,11 +662,12 @@ def save_state(state):
     )
 
 
-def run(svg_path=None):
+def run(svg_path=None, message_path=None):
     """执行一轮探测。
 
-    svg_path 非空时把报告写成 SVG 到该路径；状态文件仅在内容变化时重写，
-    因此无状态变化的运行不产生任何文件差异。
+    svg_path 非空时把报告写成 SVG 到该路径；message_path 非空时把按 SVG
+    顺序的音源状态消息写成 Markdown 到该路径，供 CI 发送到 GitHub 消息。
+    状态文件仅在内容变化时重写，因此无状态变化的运行不产生任何文件差异。
     """
     sources, targets = discover_sources()
     # 同一「主机 + 路径」只探测一次（多音源共享链路时复用结果）
@@ -682,6 +715,12 @@ def run(svg_path=None):
             target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render_svg(rows, updated_at), encoding='utf-8')
 
+    if message_path is not None:
+        target = Path(message_path)
+        if target.parent and not target.parent.exists():
+            target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render_message(rows, updated_at), encoding='utf-8')
+
     # 状态文件只在「报告变化」或「尚无状态文件 / 仍是旧格式」时落盘：
     # 时间戳刷新与连续失败计数递增（衍生态）不单独构成提交理由。
     # 计数未落盘的代价仅是极少数边角情形下判定「失效」晚一轮。
@@ -699,6 +738,9 @@ def parse_args(argv=None):
     parser.add_argument(
         '--svg', metavar='PATH', default=None,
         help='把可用性报告写成 SVG 图片到指定路径（默认只在标准输出打印表格）')
+    parser.add_argument(
+        '--message', metavar='PATH', default=None,
+        help='把按 SVG 顺序的音源状态消息写成 Markdown 到指定路径')
     return parser.parse_args(argv)
 
 
@@ -706,7 +748,7 @@ def main(argv=None):
     """入口；脚本自身异常时以非零退出码结束。"""
     args = parse_args(argv)
     try:
-        run(args.svg)
+        run(args.svg, args.message)
     except Exception:
         traceback.print_exc()
         return 1

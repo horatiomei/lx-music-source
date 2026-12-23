@@ -19,6 +19,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 # 同一时间只跑一轮，避免定时任务与推送触发的实例互相覆盖提交
 concurrency:
@@ -35,6 +36,7 @@ jobs:
       DATA_BRANCH: health-status
       DATA_SVG_FILE: status.svg
       DATA_STATE_FILE: health-state.json
+      DATA_MESSAGE_FILE: health-message.md
     steps:
       # 第一步：取主分支的音源与脚本（固定 main，避免用未合并的分支代码产出数据）
       - name: Checkout main for sources and script
@@ -76,10 +78,11 @@ jobs:
       - name: Run probe and render report
         working-directory: main-src
         run: |
-          python probe.py --svg "$RUNNER_TEMP/$DATA_SVG_FILE"
+          python probe.py --svg "$RUNNER_TEMP/$DATA_SVG_FILE" --message "$RUNNER_TEMP/$DATA_MESSAGE_FILE"
 
       # 第五步：仅在报告或状态确实变化时提交并推送到数据分支
       - name: Commit and push only on change
+        id: commit
         run: |
           cd "$GITHUB_WORKSPACE/data"
           cp "$RUNNER_TEMP/$DATA_SVG_FILE" "$DATA_SVG_FILE"
@@ -88,7 +91,32 @@ jobs:
           # 状态没有变化时工作区与索引一致，直接结束，不产生空提交
           if git diff --cached --quiet; then
             echo "状态无变化，跳过提交"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
             git commit -m "chore: update availability report $(TZ=Asia/Shanghai date +%Y-%m-%d)"
             git push origin "HEAD:refs/heads/$DATA_BRANCH"
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
+
+      # 第六步：状态变化时，把与 SVG 同顺序的音源状态消息发到 GitHub Issue，
+      # 追加评论会给 Watch/订阅该 Issue 的用户发送邮件提醒。
+      - name: Post health report to GitHub issue
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: horatiomei/lx-music-source
+        run: |
+          BODY_FILE="$RUNNER_TEMP/$DATA_MESSAGE_FILE"
+          ISSUE_TITLE="📊 音源可用性报告"
+          LABEL="health-report"
+
+          EXISTING=$(gh issue list --repo "$REPOSITORY" --state open --label "$LABEL" --json number -q '.[0].number // empty' 2>/dev/null || true)
+
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+            echo "已在 issue #$EXISTING 追加评论"
+          else
+            gh issue create --repo "$REPOSITORY" --title "$ISSUE_TITLE" --body-file "$BODY_FILE" --label "$LABEL"
+            echo "已创建音源可用性报告 issue"
+          fi
+
