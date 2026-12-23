@@ -19,7 +19,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
 
 # 同一时间只跑一轮，避免定时任务与推送触发的实例互相覆盖提交
 concurrency:
@@ -37,7 +36,6 @@ jobs:
       DATA_SVG_FILE: status.svg
       DATA_STATE_FILE: health-state.json
       DATA_MESSAGE_FILE: health-message.md
-      REPOSITORY: horatiomei/lx-music-source
     steps:
       # 第一步：取主分支的音源与脚本（固定 main，避免用未合并的分支代码产出数据）
       - name: Checkout main for sources and script
@@ -85,7 +83,7 @@ jobs:
           python probe.py --svg "$RUNNER_TEMP/$DATA_SVG_FILE" --message "$RUNNER_TEMP/$DATA_MESSAGE_FILE"
 
       # 第五步：仅在报告或状态确实变化时提交并推送到数据分支；
-      # 变化时顺带把简报写入 Job summary，并尝试发布到 GitHub Issue。
+      # 变化时顺带把简报写入 Job summary。
       - name: Commit and push only on change
         run: |
           cd "$GITHUB_WORKSPACE/data"
@@ -108,26 +106,5 @@ jobs:
               cat "$DATA_MESSAGE_FILE" >> "$SUMMARY"
               echo '' >> "$SUMMARY"
               echo '报告与 SVG 已同步推送到 `health-status` 分支。' >> "$SUMMARY"
-            fi
-
-            # 尝试发布到 GitHub Issue（Watch/订阅后可通过邮件收到提醒）。
-            # 发布失败时自动降级，不中断主流程；完整报告始终保存于 health-status 分支。
-            BODY_FILE="$DATA_MESSAGE_FILE"
-            ISSUE_TITLE="📊 音源可用性报告"
-            LABEL="health-report"
-            # 确保标签存在（不存在则创建，失败忽略）
-            gh label create "$LABEL" --description "音源可用性报告" --color "0e8a16" 2>/dev/null || true
-            
-            EXISTING=$(gh issue list --repo "$REPOSITORY" --state open --label "$LABEL" \
-            --json number -q '.[0].number // empty' 2>/dev/null || true)
-            if [ -n "$EXISTING" ]; then
-              gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE" \
-              || echo "注意：追加 Issue 评论失败（仓库可能已关闭 Issues）"
-              echo "已在 issue #$EXISTING 追加评论"
-            else
-              gh issue create --repo "$REPOSITORY" --title "$ISSUE_TITLE" \
-              --body-file "$BODY_FILE" --label "$LABEL" \
-              || echo "注意：创建 Issue 失败（仓库已关闭 Issues），完整报告仅保存于 $DATA_BRANCH 分支"
-              echo "已创建音源可用性报告 issue"
             fi
           fi
