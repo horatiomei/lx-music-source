@@ -36,6 +36,7 @@ jobs:
       DATA_SVG_FILE: status.svg
       DATA_STATE_FILE: health-state.json
       DATA_MESSAGE_FILE: health-message.md
+      REPOSITORY: horatiomei/lx-music-source
     steps:
       # 第一步：取主分支的音源与脚本（固定 main，避免用未合并的分支代码产出数据）
       - name: Checkout main for sources and script
