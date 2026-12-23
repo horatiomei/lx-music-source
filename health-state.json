@@ -126,9 +126,9 @@
       "last_status": "可用"
     },
     "api.yutangxiaowu.cn": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
+      "consecutive_failures": 1,
+      "last_error": "timeout",
+      "last_status": "异常"
     },
     "c.wwwweb.top": {
       "consecutive_failures": 0,
@@ -166,9 +166,9 @@
       "last_status": "可用"
     },
     "mcp.nianxinxz.com": {
-      "consecutive_failures": 0,
-      "last_error": null,
-      "last_status": "可用"
+      "consecutive_failures": 2,
+      "last_error": "timeout",
+      "last_status": "失效"
     },
     "metings.qjqq.cn": {
       "consecutive_failures": 0,
@@ -222,7 +222,7 @@
     },
     "proxy.qishui.vsaa.cn": {
       "consecutive_failures": 2,
-      "last_error": "refused",
+      "last_error": "timeout",
       "last_status": "失效"
     },
     "qt.haitangw.net": {
@@ -272,7 +272,7 @@
     }
   },
   "sources": {
-    "changqing": "可用",
+    "changqing": "失效",
     "doubao": "可用",
     "feichangdao": "可用",
     "fish": "可用",
@@ -290,5 +290,5 @@
     "xinghai": "可用",
     "xinglan": "可用"
   },
-  "updated_at": "2026-12-23 10:16"
+  "updated_at": "2026-12-23 08:41"
 }
