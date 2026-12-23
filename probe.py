@@ -528,9 +528,10 @@ def render_message(rows, updated_at):
         '| 音源 | 状态 |',
         '| --- | --- |',
     ]
+    raw_base = 'https://raw.githubusercontent.com/horatiomei/lx-music-source/main/{}/latest.js'
     for row in rows:
-        lines.append('| [{}]({}#{}) | {} {} |'.format(
-            row['source'], readme, row['source'],
+        lines.append('| [{}]({}) | {} {} |'.format(
+            row['source'], raw_base.format(row['source']),
             STATUS_ICON[row['status']], row['status']))
     lines += [
         '',
