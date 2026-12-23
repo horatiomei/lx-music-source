@@ -87,7 +87,8 @@ jobs:
           cd "$GITHUB_WORKSPACE/data"
           cp "$RUNNER_TEMP/$DATA_SVG_FILE" "$DATA_SVG_FILE"
           cp "$GITHUB_WORKSPACE/main-src/.health-state.json" "$DATA_STATE_FILE"
-          git add "$DATA_SVG_FILE" "$DATA_STATE_FILE"
+          cp "$RUNNER_TEMP/$DATA_MESSAGE_FILE" "$DATA_MESSAGE_FILE"
+          git add "$DATA_SVG_FILE" "$DATA_STATE_FILE" "$DATA_MESSAGE_FILE"
           # 状态没有变化时工作区与索引一致，直接结束，不产生空提交
           if git diff --cached --quiet; then
             echo "状态无变化，跳过提交"
@@ -98,9 +99,20 @@ jobs:
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # 第六步：状态变化时，把与 SVG 同顺序的音源状态消息发到 GitHub Issue，
-      # 追加评论会给 Watch/订阅该 Issue 的用户发送邮件提醒。
-      - name: Post health report to GitHub issue
+      - name: Write report to job summary
+        if: steps.commit.outputs.changed == 'true'
+        run: |
+          echo '## 📊 音源可用性报告（状态已变化）' >> "$GITHUB_JOB_SUMMARY"
+          echo '' >> "$GITHUB_JOB_SUMMARY"
+          cat "$RUNNER_TEMP/$DATA_MESSAGE_FILE" >> "$GITHUB_JOB_SUMMARY"
+          echo '' >> "$GITHUB_JOB_SUMMARY"
+          echo '报告与 SVG 已同步推送到 `health-status` 分支。' >> "$GITHUB_JOB_SUMMARY"
+
+
+      # 第六步：状态变化时，把与 SVG 同顺序的音源状态消息写入 job summary，
+      # 并尝试发布到 GitHub Issue。本仓库已关闭 Issues，若发布失败则自动降级；
+      # 完整报告始终会随 SVG 一起推送到 health-status 分支。
+      - name: Post health report to GitHub issue (degraded if Issues disabled)
         if: steps.commit.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -113,10 +125,9 @@ jobs:
           EXISTING=$(gh issue list --repo "$REPOSITORY" --state open --label "$LABEL" --json number -q '.[0].number // empty' 2>/dev/null || true)
 
           if [ -n "$EXISTING" ]; then
-            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE"
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file "$BODY_FILE" || echo "注意：追加 Issue 评论失败（仓库可能已关闭 Issues），报告已保存到 $DATA_BRANCH 分支"
             echo "已在 issue #$EXISTING 追加评论"
           else
-            gh issue create --repo "$REPOSITORY" --title "$ISSUE_TITLE" --body-file "$BODY_FILE" --label "$LABEL"
+            gh issue create --repo "$REPOSITORY" --title "$ISSUE_TITLE" --body-file "$BODY_FILE" --label "$LABEL" || echo "注意：创建 Issue 失败（仓库已关闭 Issues），完整报告已保存到 $DATA_BRANCH 分支的 $DATA_MESSAGE_FILE 与 status.svg"
             echo "已创建音源可用性报告 issue"
           fi
-
