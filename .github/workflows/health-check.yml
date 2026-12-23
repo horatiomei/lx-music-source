@@ -59,7 +59,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if git fetch origin "$DATA_BRANCH" 2>/dev/null && git rev-parse --verify FETCH_HEAD >/dev/null 2>&1; then
-            git checkout -B "$DATA_BRANCH" FETCH_HEAD
+            git checkout -f -B "$DATA_BRANCH" FETCH_HEAD
             echo "已切到数据分支 $DATA_BRANCH"
           else
             echo "数据分支 $DATA_BRANCH 尚不存在，创建 orphan 分支"
