@@ -4,7 +4,13 @@
 ## 在线导入
 
 > [!TIP]
-> 每种音源包含两个链接，第一个是GitHub原始链接，第二个是加速链接（供访问 GitHub 受限的用户使用）。
+> 下面每种音源包含两个链接，第一个是 GitHub 原始链接，第二个是加速链接（供访问 GitHub 受限的用户使用）。
+>
+> 也可以直接访问网站，按「本站链接」导入（站点分别托管在 Cloudflare Pages、Vercel 与 Netlify，内容随本仓库更新）：
+>
+> - https://lx-ms.pages.dev
+> - https://lx-ms.vercel.app
+> - https://lx-ms.netlify.app
 
 <a id="changqing"></a>
 ### ChangQing
@@ -15,6 +21,17 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js
 
 ```
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/changqing/latest.js
+```
+
+<a id="doubao"></a>
+### DouBao
+
+```
+https://raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js
+```
+
+```
+https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/doubao/latest.js
 ```
 
 <a id="feichangdao"></a>
@@ -105,17 +122,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/hyw/latest.js
 ```
 
-<a id="ikun"></a>
-### ikun
-
-```
-https://raw.githubusercontent.com/pdone/lx-music-source/main/ikun/latest.js
-```
-
-```
-https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/ikun/latest.js
-```
-
 <a id="jiexiang"></a>
 ### JieXiang
 
@@ -138,17 +144,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/juhe/latest.js
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/juhe/latest.js
 ```
 
-<a id="lx"></a>
-### LX
-
-```
-https://raw.githubusercontent.com/pdone/lx-music-source/main/lx/latest.js
-```
-
-```
-https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/lx/latest.js
-```
-
 <a id="qdy"></a>
 ### QDY
 
@@ -169,17 +164,6 @@ https://raw.githubusercontent.com/pdone/lx-music-source/main/qingliang/latest.js
 
 ```
 https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/qingliang/latest.js
-```
-
-<a id="sixyin"></a>
-### SixYin
-
-```
-https://raw.githubusercontent.com/pdone/lx-music-source/main/sixyin/latest.js
-```
-
-```
-https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/sixyin/latest.js
 ```
 
 <a id="suyin"></a>
@@ -245,7 +229,6 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/yuning
 
 ## 数据来源
 - [Huibq/keep-alive](https://github.com/Huibq/keep-alive/)
-- [LX](https://www.lxmusic.cc/)
 - [HYWmusic 公益版](https://github.com/Macrohard0001/HYWmusic_source)
 - [JieXiang](https://github.com/haonanren118/jiexiang-Music-Source)
 - ChangQing（长青SVIP音源 by 元力菌）
@@ -258,6 +241,7 @@ https://gh-proxy.org/raw.githubusercontent.com/pdone/lx-music-source/main/yuning
 - QingLiang（轻量音源（四平台多源并行）by 本地定制）
 - SuYin（溯音音源 by 竹佀）
 - XingLan（星澜聚合音源 by 星澜团队）
+- DouBao（豆包定制聚合音源 by 豆包定制，lxmusic.app 收录）
 
 ## 项目地址
 - [lx-music-desktop](https://github.com/lyswhut/lx-music-desktop) - 洛雪音乐桌面版（Windows / macOS / Linux）
