@@ -102,11 +102,16 @@ jobs:
       - name: Write report to job summary
         if: steps.commit.outputs.changed == 'true'
         run: |
-          echo '## 📊 音源可用性报告（状态已变化）' >> "$GITHUB_JOB_SUMMARY"
-          echo '' >> "$GITHUB_JOB_SUMMARY"
-          cat "$RUNNER_TEMP/$DATA_MESSAGE_FILE" >> "$GITHUB_JOB_SUMMARY"
-          echo '' >> "$GITHUB_JOB_SUMMARY"
-          echo '报告与 SVG 已同步推送到 `health-status` 分支。' >> "$GITHUB_JOB_SUMMARY"
+          SUMMARY="${GITHUB_JOB_SUMMARY:-}"
+          if [ -n "$SUMMARY" ]; then
+            echo '## 📊 音源可用性报告（状态已变化）' >> "$SUMMARY"
+            echo '' >> "$SUMMARY"
+            cat "$RUNNER_TEMP/$DATA_MESSAGE_FILE" >> "$SUMMARY"
+            echo '' >> "$SUMMARY"
+            echo '报告与 SVG 已同步推送到 `health-status` 分支。' >> "$SUMMARY"
+          else
+            echo "提示：GITHUB_JOB_SUMMARY 未定义，跳过写入 Job summary（报告已推送到 health-status 分支）"
+          fi
 
 
       # 第六步：状态变化时，把与 SVG 同顺序的音源状态消息写入 job summary，
