@@ -14,6 +14,7 @@
 | [huanyin](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/huanyin/latest.js) | 🟢 可用 |
 | [hyw](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/hyw/latest.js) | 🟢 可用 |
 | [jiexiang](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/jiexiang/latest.js) | 🟢 可用 |
+| [juhe](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/juhe/latest.js) | 🟢 可用 |
 | [qdy](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/qdy/latest.js) | 🟢 可用 |
 | [qingliang](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/qingliang/latest.js) | 🟢 可用 |
 | [suyin](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/suyin/latest.js) | 🟢 可用 |
@@ -21,9 +22,8 @@
 | [xinglan](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/xinglan/latest.js) | 🟢 可用 |
 | [flower](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/flower/latest.js) | 🟡 异常 |
 | [grass](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/grass/latest.js) | 🟡 异常 |
-| [juhe](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/juhe/latest.js) | 🟡 异常 |
-| [huibq](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/huibq/latest.js) | 🔴 失效 |
+| [huibq](https://raw.githubusercontent.com/horatiomei/lx-music-source/main/huibq/latest.js) | 🟡 异常 |
 
-状态更新于：2026-12-25 05:53（北京时间）
+状态更新于：2026-12-29 08:53（北京时间）
 
 > 自动生成，仅在检测状态发生变化时发送。Watch 仓库或订阅本 Issue 即可通过邮件收到提醒。
